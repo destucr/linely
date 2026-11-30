@@ -269,7 +269,7 @@ footer nav { display: flex; gap: 24px; }
 
 <header class="nav-bar"><div class="wrap nav">
   <a class="brand" href="./"><img src="images/icon-64.png" width="28" height="28" alt="">Linely</a>
-  <a class="button small nav-cta dl" href="https://github.com/destucr/linely-releases/releases/latest" target="_blank" rel="noopener" data-goatcounter-click="download-nav" tabindex="-1" aria-hidden="true">Download</a>
+  <a class="button small nav-cta dl" href="https://github.com/destucr/linely-releases/releases/latest/download/Linely.dmg" data-goatcounter-click="download-nav" tabindex="-1" aria-hidden="true">Download</a>
 </div></header>
 
 <main>
@@ -281,7 +281,7 @@ footer nav { display: flex; gap: 24px; }
       <span class="hl"><span>Then it moves on to the next one, at your pace.</span></span>
     </h1>
     <p class="sub">Read longer, without rereading. Free for Mac.</p>
-    <p class="cta"><a class="button dl" id="main-cta" href="https://github.com/destucr/linely-releases/releases/latest" target="_blank" rel="noopener" data-goatcounter-click="download-hero">Download for Mac</a></p>
+    <p class="cta"><a class="button dl" id="main-cta" href="https://github.com/destucr/linely-releases/releases/latest/download/Linely.dmg" data-goatcounter-click="download-hero">Download for Mac</a></p>
     <p class="lm-start"><button type="button" id="lm-on"><span class="lm-pill" aria-hidden="true"></span>Or read this page with Linely</button></p>
     <div class="next" id="next-steps"><div class="inner">
       <b>Almost there</b>
@@ -383,7 +383,7 @@ footer nav { display: flex; gap: 24px; }
       <div><h3>Is it free?</h3><p>Yes. No account, no ads, nothing to buy.</p></div>
       <div><h3>macOS says it can’t open Linely</h3><p>That happens once, because Linely isn’t from the App Store. Go to System Settings › Privacy &amp; Security and click Open Anyway.</p></div>
       <div><h3>Can I read Kindle or Kobo books?</h3><p>No. Books bought in the Kindle, Kobo or Apple Books stores are copy-protected, so they only open in those apps. Other EPUB files open fine, like free classics from Project Gutenberg.</p></div>
-      <div><h3>Does it send my reading anywhere?</h3><p>No. Your books and reading stay on your Mac.</p></div>
+      <div><h3>Does it send my reading anywhere?</h3><p>No. Your books and reading stay on your Mac. The app only counts that it was used, with no ID, and you can turn that off.</p></div>
       <div><h3>What files can it open?</h3><p>EPUB books, the most common ebook format. PDFs aren’t supported.</p></div>
       <div><h3>Is there an iPhone version?</h3><p>Not yet. Linely is Mac only for now.</p></div>
     </div>
@@ -401,7 +401,7 @@ footer nav { display: flex; gap: 24px; }
  <div class="wrap">
   <img class="big-icon" src="images/icon.png" width="112" height="112" alt="">
   <h2>Ready to read?</h2>
-  <p class="cta"><a class="button dl" href="https://github.com/destucr/linely-releases/releases/latest" target="_blank" rel="noopener" data-goatcounter-click="download-bottom">Download for Mac</a></p>
+  <p class="cta"><a class="button dl" href="https://github.com/destucr/linely-releases/releases/latest/download/Linely.dmg" data-goatcounter-click="download-bottom">Download for Mac</a></p>
   <p class="free">Free. No account.</p>
  </div>
 </section>
@@ -411,7 +411,7 @@ footer nav { display: flex; gap: 24px; }
     <span>© 2026 Urai Ruang Digital</span>
     <nav aria-label="Footer">
       <a href="privacy.html">Privacy</a>
-      <a href="https://github.com/destucr/linely-releases/releases/latest">Download</a>
+      <a href="https://github.com/destucr/linely-releases/releases/latest/download/Linely.dmg">Download</a>
       <a href="https://github.com/destucr/linely-releases/releases">All versions</a>
     </nav>
   </div>
@@ -554,8 +554,8 @@ footer nav { display: flex; gap: 24px; }
   document.querySelectorAll('.dl').forEach((a) => a.addEventListener('click', () => {
     const label = a.textContent;
     if (!a.classList.contains('small')) {
-      a.textContent = 'Opening download…';
-      setTimeout(() => { a.textContent = '✓ Download opened'; a.classList.add('done'); }, reduce ? 0 : 700);
+      a.textContent = 'Downloading…';
+      setTimeout(() => { a.textContent = '✓ Check your Downloads'; a.classList.add('done'); }, reduce ? 0 : 700);
       setTimeout(() => { a.textContent = label; a.classList.remove('done'); }, 6000);
     }
     nextSteps.classList.add('open');
