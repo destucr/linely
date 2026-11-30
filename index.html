@@ -3,689 +3,207 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Linely — read one line at a time</title>
-<meta name="description" content="Linely is a free EPUB reader for Mac. The line you're on stays sharp and the rest of the page fades back.">
-<meta property="og:title" content="Linely — read one line at a time">
-<meta property="og:description" content="A free EPUB reader for Mac that keeps one line in focus.">
+<title>Linely — an EPUB reader for Mac</title>
+<meta name="description" content="Linely is a free EPUB reader for Mac. It keeps the line you're reading sharp and fades the rest of the page, so you don't lose your place.">
+<meta property="og:title" content="Linely — an EPUB reader for Mac">
+<meta property="og:description" content="Read EPUB books on your Mac, one line at a time. Free.">
 <meta property="og:image" content="https://destucr.github.io/linely/images/og.png">
 <link rel="icon" type="image/png" href="images/icon-64.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #faf9f6;
-  --surface: #efede7;
-  --ink: #161616;
-  --muted: #55524b;
+  --bg: #ffffff;
+  --soft: #f5f5f7;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --line: #e5e5ea;
   --accent: #3a55f2;
-  --accent-strong: #2a40cf;
-  --accent-ink: #ffffff;
-  --field: #111111;
-  --field-ink: #ebe7de;
-  --field-muted: #b2ada2;
-
-  --display: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
-  --text: "Source Serif 4", Georgia, serif;
-
-  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
-  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
-  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
-  --step-display: clamp(3.25rem, 5.2vw, 5rem);
-
-  --m: clamp(16px, 3vw, 40px);
-  --gap: clamp(120px, 14vw, 200px);
-  --round: 999px;
-  --ease-out: cubic-bezier(.2, .7, .2, 1);
-  --ease-in-out: cubic-bezier(.7, 0, .2, 1);
-  --ease-soft: cubic-bezier(.3, .6, .2, 1);
+  --accent-hover: #2c45d8;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --width: 1080px;
+  --pad: 24px;
 }
-
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font: 400 var(--step-body)/1.55 var(--text);
-  -webkit-font-smoothing: antialiased;
-}
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
 img, video { display: block; max-width: 100%; height: auto; }
-a { color: inherit; }
-h1, h2, h3 { font-family: var(--display); font-weight: 700; letter-spacing: -0.035em; line-height: 0.95; margin: 0; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -0.02em; }
 p { margin: 0; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-::selection { background: rgba(58, 85, 242, .25); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
-.wrap { padding-inline: var(--m); }
-.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(12px, 1.6vw, 24px); }
+.wrap { max-width: var(--width); margin: 0 auto; padding: 0 var(--pad); }
 
-/* The one button: a filled capsule. */
 .button {
-  display: inline-flex; align-items: center; gap: .5em;
-  padding: .8em 1.5em; border-radius: var(--round); border: 0;
-  background: var(--accent); color: var(--accent-ink);
-  font: 700 var(--step-body)/1 var(--display); letter-spacing: -0.01em; text-decoration: none; cursor: pointer;
-  transition: transform 120ms var(--ease-out), background-color 160ms ease;
+  display: inline-block; background: var(--accent); color: #fff; font-weight: 600; font-size: 17px;
+  padding: 12px 22px; border-radius: 980px; transition: background-color .15s ease;
 }
-.button:active { transform: scale(.97); }
-.button.small { font-size: var(--step-small); padding: .7em 1.2em; }
-.link { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .2em; transition: text-decoration-color 160ms ease; }
-@media (hover: hover) and (pointer: fine) {
-  .button:hover { background: var(--accent-strong); }
-  .link:hover { text-decoration-color: currentColor; }
-}
+.button:hover { background: var(--accent-hover); text-decoration: none; }
 
-/* ---------------------------------------------------------------- nav */
-.nav { display: flex; align-items: center; justify-content: space-between; padding-block: 28px; gap: 24px; }
-.wordmark { display: inline-flex; align-items: center; gap: 10px; font: 700 1.25rem/1 var(--display); letter-spacing: -0.03em; text-decoration: none; }
-.wordmark img { width: 34px; height: 34px; }
-.nav ul { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 32px); list-style: none; margin: 0; padding: 0; font-size: 17px; }
-.nav li a:not(.button) { text-decoration: none; }
+/* nav */
+.nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; font-size: 19px; }
+.brand:hover { text-decoration: none; }
+.brand img { width: 30px; height: 30px; }
+.nav .links { display: flex; gap: 28px; font-size: 15px; }
+.nav .links a { color: var(--ink); }
 
-/* ---------------------------------------------------------------- hero */
-.hero { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto auto 1fr; overflow: hidden; }
-.hero-text { padding-top: clamp(40px, 9vh, 110px); }
-.hero h1 { font-size: var(--step-display); grid-column: 1 / 7; max-width: 9.5em; }
-.hero .lede { grid-column: 1 / 6; margin-top: 36px; max-width: 40ch; font-size: var(--step-body); }
-.hero .act { grid-column: 1 / 7; margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; }
-.hero .note { font-size: var(--step-small); color: var(--muted); }
+/* hero */
+.hero { padding-top: 72px; text-align: center; }
+.hero .icon { width: 96px; height: 96px; margin: 0 auto 20px; }
+.hero h1 { font-size: clamp(36px, 5.4vw, 60px); line-height: 1.07; max-width: 16em; margin: 0 auto; }
+.hero .sub { font-size: clamp(19px, 2vw, 22px); color: var(--muted); max-width: 34em; margin: 20px auto 0; }
+.hero .cta { margin-top: 32px; }
+.hero .meta { margin-top: 14px; font-size: 14px; color: var(--muted); }
+.hero figure { margin: 56px auto 0; max-width: 760px; }
 
-.stage {
-  grid-column: 7 / 13;
-  margin-right: calc(-1 * var(--m));
-  margin-top: clamp(-260px, -16vh, -120px);
-  min-height: 520px;
-  background: var(--accent);
-  border-top-left-radius: clamp(120px, 14vw, 220px);
-  padding: 56px 0 0 56px;
-  position: relative;
-  overflow: hidden;
-  align-self: end;
-  height: 60svh;
-}
+.shot { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--soft); }
+.shot img, .shot video { width: 100%; }
 
-/* ---------------------------------------------------------------- reader fragment (the product) */
-[data-ui].reader {
-  width: min(620px, 100%);
-  height: calc(100% + 40px);
-  background: #faf9f6;
-  color: #222;
-  border-radius: 12px 12px 0 0;
-  display: flex; flex-direction: column;
-  overflow: hidden;
-  font-family: var(--text);
-}
-[data-ui] .bar {
-  display: flex; align-items: center; gap: 10px; flex: none;
-  padding: 10px 14px; background: #f1efea;
-  border-bottom: 1px solid #e3e0d8;
-  font: 400 13px/1.2 var(--text); color: #444;
-}
-[data-ui] .bar .title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-[data-ui] .bar .title b { color: #222; font-weight: 600; }
-[data-ui] .ctl {
-  font: inherit; color: #222; background: #fff; border: 1px solid #d9d6ce; border-radius: 7px;
-  padding: 5px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-  transition: background-color 140ms ease, transform 120ms var(--ease-out);
-}
-[data-ui] .ctl:active { transform: scale(.96); }
-[data-ui] .ctl[aria-pressed="true"] { background: #3a55f2; border-color: #3a55f2; color: #fff; }
-[data-ui] .pace { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
-[data-ui] .pace .ctl { padding: 5px 8px; }
-[data-ui] .pace output { min-width: 7.2em; text-align: center; }
-[data-ui] .viewport { position: relative; flex: 1; overflow: hidden; cursor: default; }
-[data-ui] .viewport:focus-visible { outline: 3px solid #3a55f2; outline-offset: -3px; }
-[data-ui] .page { position: absolute; z-index: 1; left: 0; right: 0; top: 0; padding: 0 44px 60vh; font-size: 19px; line-height: 1.7; transition: transform 220ms var(--ease-out); will-change: transform; }
-[data-ui] .page h4 { font: 700 30px/1.2 inherit; font-family: inherit; margin: 28px 0 14px; letter-spacing: -0.01em; }
-[data-ui] .page p { margin: 0 0 0.9em; }
-[data-ui] .page.justify p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
-[data-ui] .page.focus .w { color: #222; opacity: .3; transition: opacity 200ms ease; }
-[data-ui] .page.focus .w.on { opacity: 1; }
-[data-ui] .lens {
-  position: absolute; z-index: 0; top: 0; left: 20px; right: 20px; height: 0; pointer-events: none;
-  border-radius: 999px;
-  background: #ffffff;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), inset 0 -2px 6px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.08), 0 6px 18px rgba(0,0,0,.06);
-  transition: transform 220ms var(--ease-out), opacity 200ms ease;
-  opacity: 0;
-}
-[data-ui] .page.focus ~ .lens.ready { opacity: 1; }
-[data-ui] .hint { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 14px 44px 18px; background: #faf9f6; font: 400 13px/1.3 var(--text); color: #5d5a53; }
+/* features */
+.features { padding-top: 120px; }
+.features > h2, .install h2, .faq h2 { font-size: clamp(30px, 3.6vw, 40px); line-height: 1.1; }
+.feature { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; margin-top: 72px; }
+.feature h3 { font-size: 26px; line-height: 1.2; }
+.feature p { margin-top: 12px; color: var(--muted); max-width: 34em; }
+.feature ul { margin: 14px 0 0; padding-left: 20px; color: var(--muted); }
+.feature li + li { margin-top: 4px; }
+.themes { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+.themes figure { margin: 0; position: relative; }
+.themes figcaption { position: absolute; left: 10px; bottom: 8px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,.85); color: var(--ink); }
 
-/* ---------------------------------------------------------------- sections */
-section { scroll-margin-top: 24px; }
-.section { margin-top: var(--gap); }
-.h2 { font-size: var(--step-head); max-width: 14em; }
+/* install */
+.install { padding-top: 120px; }
+.install ol { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: step; }
+.install li { background: var(--soft); border-radius: 14px; padding: 24px; counter-increment: step; }
+.install li::before { content: counter(step); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 600; font-size: 15px; margin-bottom: 14px; }
+.install li b { display: block; font-size: 19px; }
+.install li span { display: block; margin-top: 6px; color: var(--muted); }
+.install .again { margin-top: 32px; }
 
-/* Showcase: four page colours */
-.themes { min-height: 84svh; align-items: center; row-gap: 32px; }
-.themes .list { grid-column: 1 / 6; align-self: end; padding-bottom: 6vh; }
-.themes h2 { font-size: clamp(28px, 2.9vw, 44px); color: var(--muted); line-height: 1.15; letter-spacing: -0.03em; }
-.themes ul { list-style: none; margin: 0; padding: 0; }
-.themes li button {
-  all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .45em;
-  font: 700 clamp(28px, 2.9vw, 44px)/1.15 var(--display); letter-spacing: -0.03em; color: var(--muted);
-  transition: color 160ms ease, transform 160ms var(--ease-out);
-}
-.themes li button::before { content: ""; width: .5em; height: .22em; border-radius: 999px; background: currentColor; opacity: 0; transition: opacity 160ms ease; }
-.themes li button[aria-pressed="true"] { color: var(--ink); }
-.themes li button[aria-pressed="true"]::before { opacity: 1; background: var(--accent); }
-.themes li button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
-@media (hover: hover) and (pointer: fine) { .themes li button:hover { color: var(--ink); } }
-.themes .object { grid-column: 6 / 11; position: relative; display: grid; place-items: center; }
-.capsule {
-  position: absolute; width: min(64vh, 100%); height: 74vh; border-radius: 999px; background: var(--accent);
-}
-.shot {
-  position: relative; width: min(48vh, 100%); aspect-ratio: 900 / 975; border-radius: 28px; overflow: hidden;
-  background: var(--surface); margin-top: -14vh;
-}
-.shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 300ms ease; }
-.shot img:not(.current) { opacity: 0; }
-.themes .fact { grid-column: 11 / 13; align-self: end; padding-bottom: 6vh; font-size: 17px; }
-.themes .fact b { display: block; font-family: var(--display); letter-spacing: -0.02em; margin-bottom: 4px; }
-
-/* Features: sentences with switches */
-.features-head { margin-bottom: 56px; align-items: end; row-gap: 32px; }
-.features-intro { grid-column: 1 / 7; }
-.features-intro p { margin-top: 28px; max-width: 40ch; }
-.clip { grid-column: 8 / 13; margin: 0; }
-.clip .frame { background: var(--accent); border-radius: 999px 999px 28px 28px; padding: clamp(40px, 5vw, 72px) clamp(20px, 3vw, 40px) clamp(20px, 3vw, 40px); }
-.clip video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 20px; background: var(--surface); }
-.clip figcaption { margin-top: 12px; font-size: 13px; color: var(--muted); }
-.band { display: block; min-height: 20vh; padding-block: 32px; display: grid; align-content: center; transition: background-color 260ms ease, color 260ms ease; }
-.band .row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(12px, 1.6vw, 24px); align-items: center; }
-.band h3 { grid-column: 1 / 11; font-size: clamp(28px, 2.9vw, 44px); line-height: 1.02; color: var(--muted); transition: color 260ms ease; }
-.band .why { grid-column: 1 / 11; margin-top: 14px; font-size: 17px; max-width: 60ch; display: none; }
-.band.is-on h3 { color: inherit; }
-.band.is-on .why { display: block; }
-.band:nth-of-type(odd).is-on { background: var(--accent); color: var(--accent-ink); }
-.band:nth-of-type(even).is-on { background: var(--field); color: var(--field-ink); }
-.band .switch-cell { grid-column: 11 / 13; grid-row: 1; justify-self: end; font-size: clamp(28px, 2.9vw, 44px); }
-[data-ui].switch {
-  width: 1.9em; height: 1.1em; border-radius: 999px; border: 0; padding: 0; cursor: pointer; position: relative;
-  background: #cfccc4; transition: background-color 200ms ease; font-size: inherit;
-}
-[data-ui].switch::after {
-  content: ""; position: absolute; top: .1em; left: .1em; width: .9em; height: .9em; border-radius: 999px; background: #fff;
-  box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform 200ms var(--ease-out);
-}
-[data-ui].switch[aria-checked="true"] { background: #34c759; }
-[data-ui].switch[aria-checked="true"]::after { transform: translateX(.8em); }
-[data-ui].switch:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
-
-/* Install: tiles that grow */
-.steps { align-items: end; row-gap: 0; }
-.steps .h2 { grid-column: 1 / 6; grid-row: 1; align-self: start; }
-.step { display: flex; flex-direction: column; justify-content: flex-end; }
-.step .tile { border-radius: 28px; display: grid; place-items: center; overflow: hidden; position: relative; }
-.step:nth-child(2) { grid-column: 1 / 3; } .step:nth-child(2) .tile { height: 26vh; background: var(--accent); }
-.step:nth-child(3) { grid-column: 3 / 6; } .step:nth-child(3) .tile { height: 36vh; background: var(--surface); }
-.step:nth-child(4) { grid-column: 6 / 9; } .step:nth-child(4) .tile { height: 46vh; background: var(--field); }
-.step:nth-child(5) { grid-column: 9 / 13; } .step:nth-child(5) .tile { height: 60vh; background: var(--accent); }
-.steps .step { grid-row: 1 / 3; align-self: end; }
-.steps .h2 { grid-row: 1; }
-.step h3 { font-size: 20px; letter-spacing: -0.02em; line-height: 1.2; margin-top: 18px; }
-.step p { font-size: 17px; color: var(--muted); margin-top: 6px; max-width: 34ch; }
-.tile .icon { width: auto; height: 72%; max-height: 160px; }
-.tile .welcome { width: 88%; border-radius: 14px; }
-[data-ui].finder { width: 86%; background: #fff; border-radius: 10px; padding: 16px 12px 14px; display: flex; justify-content: space-around; align-items: center; font: 400 13px/1.2 var(--text); color: #333; }
-[data-ui].finder figure { margin: 0; display: grid; justify-items: center; gap: 6px; }
-[data-ui].finder img { width: 52px; }
-[data-ui].finder .folder { width: 52px; height: 42px; border-radius: 6px; background: #6fb1f0; position: relative; }
-[data-ui].finder .folder::before { content: ""; position: absolute; top: -6px; left: 0; width: 22px; height: 8px; border-radius: 3px 3px 0 0; background: #6fb1f0; }
-[data-ui].finder .arrow { font-size: 20px; color: #8a8a8a; }
-[data-ui].prefs { width: 88%; background: #2b2b2d; color: #e9e9ea; border-radius: 12px; padding: 16px; font: 400 13px/1.35 var(--text); }
-[data-ui].prefs .head { font-weight: 600; margin-bottom: 10px; }
-[data-ui].prefs .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: #3a3a3d; border-radius: 8px; padding: 10px 12px; }
-[data-ui].prefs .row span { color: #c9c9cc; }
-[data-ui].prefs .btn { background: #5d5d61; color: #fff; border-radius: 6px; padding: 4px 10px; white-space: nowrap; }
-
-/* FAQ */
-.faq { align-items: start; }
-.faq .h2 { grid-column: 1 / 5; }
-.faq .list { grid-column: 5 / 13; display: grid; gap: 8px; }
-.faq details { background: var(--surface); border-radius: 28px; transition: background-color 200ms ease, color 200ms ease; }
-.faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; padding: 18px 28px; font: 700 20px/1.25 var(--display); letter-spacing: -0.02em; }
+/* faq */
+.faq { padding-top: 120px; }
+.faq .list { margin-top: 28px; border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; font-weight: 600; font-size: 19px; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary:focus-visible { outline-offset: -3px; border-radius: 28px; }
-.plus { position: relative; flex: none; width: 16px; height: 16px; }
-.plus::before, .plus::after { content: ""; position: absolute; left: 0; top: 6.5px; width: 16px; height: 3px; border-radius: 3px; background: currentColor; transition: transform 200ms var(--ease-out); }
-.plus::after { transform: rotate(90deg); }
-.faq details[open] { background: var(--accent); color: var(--accent-ink); }
-.faq details[open] .plus::after { transform: rotate(0deg); }
-.faq .answer { padding: 0 28px 26px; font-size: 17px; max-width: 60ch; }
-.faq .answer a { color: inherit; }
-@media (hover: hover) and (pointer: fine) { .faq details:not([open]):hover { background: #e6e3dc; } }
+.faq summary::after { content: "+"; color: var(--muted); font-weight: 400; font-size: 22px; line-height: 1; }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { padding: 0 0 20px; color: var(--muted); max-width: 46em; }
 
-/* Footer: the mark, built large */
-footer { margin-top: var(--gap); background: var(--field); color: var(--field-ink); padding-block: 72px 32px; }
-.mark { display: block; width: 100%; height: 34svh; min-height: 200px; }
-.foot { margin-top: 56px; row-gap: 32px; font-size: 17px; }
-.foot .col { grid-column: span 3; display: grid; gap: 8px; align-content: start; }
-.foot .col b { font-family: var(--display); letter-spacing: -0.01em; }
-.foot .col a { text-decoration: none; }
-.foot .col p { color: var(--field-muted); }
-.foot .last { grid-column: 1 / 13; display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 24px; color: var(--field-muted); }
-.foot .credit { font-size: 13px; }
+/* footer */
+footer { margin-top: 120px; border-top: 1px solid var(--line); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding-top: 28px; padding-bottom: 40px; font-size: 14px; color: var(--muted); }
+footer nav { display: flex; gap: 24px; }
 
-/* ---------------------------------------------------------------- motion */
-@media (prefers-reduced-motion: no-preference) {
-  .js .shutter { clip-path: inset(100% 0 0 0); transition: clip-path 1100ms var(--ease-in-out); }
-  .js .shutter > * { transform: scale(1.06) translateY(40px); transition: transform 1500ms var(--ease-soft); transform-origin: 0 0; }
-  .js .shutter.is-in { clip-path: inset(0); }
-  .js .shutter.is-in > * { transform: none; }
-  .js .rise { opacity: 0; transform: translateY(24px); transition: opacity 600ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); }
-  .js .rise.is-in { opacity: 1; transform: none; }
-}
-
-/* ---------------------------------------------------------------- tablet & phone */
-@media (max-width: 900px) {
-  .hero h1 { grid-column: 1 / 13; }
-  .hero .lede, .hero .act { grid-column: 1 / 13; }
-  .stage { grid-column: 1 / 13; margin-top: 48px; margin-left: calc(-1 * var(--m)); padding: 40px 0 0 40px; }
-  .themes { min-height: 0; }
-  .themes .list { grid-column: 1 / 8; grid-row: 2; padding: 0; }
-  .themes .object { grid-column: 1 / 13; grid-row: 1; height: min(76vh, 112vw); }
-  .themes .capsule { height: 100%; width: min(64vh, 86vw); }
-  .themes .shot { margin-top: 0; width: min(46vh, 70vw); }
-  .themes .fact { grid-column: 8 / 13; grid-row: 2; padding: 0; }
-  .steps .h2 { grid-column: 1 / 13; margin-bottom: 40px; }
-  .step:nth-child(n) { grid-column: span 6; grid-row: auto; margin-bottom: 40px; }
-  .faq .h2 { grid-column: 1 / 13; position: static; margin-bottom: 32px; }
-  .faq .list { grid-column: 1 / 13; }
-  .foot .col { grid-column: span 6; }
-  .features-intro { grid-column: 1 / 13; }
-  .clip { grid-column: 3 / 11; }
-}
-@media (max-width: 600px) {
-  .nav ul li:not(:last-child) { display: none; }
-  .hero h1 { font-size: 10vw; }
-  .hero .lede { margin-top: 28px; }
-  .stage { padding: 16px 0 0 16px; border-top-left-radius: 72px; height: 520px; min-height: 0; }
-  [data-ui].reader { width: 100%; }
-  [data-ui] .bar .title { display: none; }
-  [data-ui] .bar { justify-content: flex-end; }
-  [data-ui] .page { padding-inline: 24px; font-size: 18px; }
-  .themes { min-height: 0; }
-  .clip { grid-column: 1 / 13; }
-  .themes .list, .themes .fact { grid-column: 1 / 13; }
-  .themes .fact { grid-row: 3; }
-  .themes ul { display: flex; gap: 24px; overflow-x: auto; padding-bottom: 6px; }
-  
-  .themes h2 { margin-bottom: 8px; }
-  .band { min-height: 132px; }
-  .band h3 { grid-column: 1 / 10; font-size: 6.4vw; }
-  .band .why { grid-column: 1 / 13; }
-  .band .switch-cell { grid-column: 10 / 13; font-size: 30px; }
-  .step:nth-child(n) { grid-column: 1 / 13; }
-  .step:nth-child(2) .tile { height: 34vw; } .step:nth-child(3) .tile { height: 46vw; }
-  .step:nth-child(4) .tile { height: 62vw; } .step:nth-child(5) .tile { height: 80vw; }
-  
-  .faq .h2 { font-size: 9vw; }
-  .faq summary { font-size: 18px; min-height: 64px; padding: 16px 20px; }
-  .faq .answer { padding: 0 20px 20px; }
-  .mark { height: 22svh; }
+@media (max-width: 760px) {
+  .nav .links { display: none; }
+  .hero { padding-top: 40px; }
+  .hero h1 { font-size: 32px; }
+  .feature { grid-template-columns: 1fr; gap: 24px; margin-top: 56px; }
+  .install ol { grid-template-columns: 1fr; }
+  .features, .install, .faq { padding-top: 88px; }
 }
 </style>
 </head>
 <body>
-<script>document.documentElement.classList.add('js')</script>
 
-<header class="hero wrap">
-  <nav class="nav" aria-label="Main">
-    <a class="wordmark" href="#top" id="top"><img src="images/icon-64.png" width="34" height="34" alt="">Linely</a>
-    <ul>
-      <li><a class="link" href="#features">Features</a></li>
-      <li><a class="link" href="#install">Install</a></li>
-      <li><a class="link" href="#questions">Questions</a></li>
-      <li><a class="button small" href="https://github.com/destucr/linely-releases/releases/latest">Download</a></li>
-    </ul>
+<header class="wrap nav">
+  <a class="brand" href="./"><img src="images/icon-64.png" width="30" height="30" alt="">Linely</a>
+  <nav class="links" aria-label="Main">
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="#faq">FAQ</a>
   </nav>
-
-  <div class="grid hero-text">
-    <h1 class="rise">Read one line at a time.</h1>
-    <p class="lede rise" style="--i:1">Linely is a free EPUB reader for Mac. The line you’re on stays sharp and the rest of the page fades back.</p>
-    <div class="act rise" style="--i:2">
-      <a class="button" href="https://github.com/destucr/linely-releases/releases/latest">Download for Mac</a>
-      <span class="note">Version 1.1 · 2 MB · macOS 14 or later</span>
-    </div>
-  </div>
-
-  <div class="grid">
-    <div class="stage shutter">
-      <div class="reader" data-ui id="reader">
-        <div class="bar">
-          <span class="title"><b>Self-Reliance</b> · Ralph Waldo Emerson</span>
-          <button class="ctl" type="button" id="flow" aria-pressed="false">Flow</button>
-          <span class="pace" aria-label="Flow speed">
-            <button class="ctl" type="button" id="slower" aria-label="Slower">−</button>
-            <output id="wpm">300 words/min</output>
-            <button class="ctl" type="button" id="faster" aria-label="Faster">+</button>
-          </span>
-        </div>
-        <div class="viewport" id="viewport" tabindex="0" aria-label="Sample page. Press the down arrow to move to the next line, or Enter to start Flow.">
-          <div class="page focus" id="page">
-            <h4>Self-Reliance</h4>
-            <p>I read the other day some verses written by an eminent painter which were original and not conventional. The soul always hears an admonition in such lines, let the subject be what it may. The sentiment they instil is of more value than any thought they may contain. To believe your own thought, to believe that what is true for you in your private heart is true for all men,—that is genius.</p>
-            <p>Speak your latent conviction, and it shall be the universal sense; for the inmost in due time becomes the outmost, and our first thought is rendered back to us by the trumpets of the Last Judgment. Familiar as the voice of the mind is to each, the highest merit we ascribe to Moses, Plato, and Milton is, that they set at naught books and traditions, and spoke not what men, but what they thought.</p>
-            <p>A man should learn to detect and watch that gleam of light which flashes across his mind from within, more than the lustre of the firmament of bards and sages. Yet he dismisses without notice his thought, because it is his. In every work of genius we recognize our own rejected thoughts: they come back to us with a certain alienated majesty.</p>
-            <p>Great works of art have no more affecting lesson for us than this. They teach us to abide by our spontaneous impression with good-humored inflexibility then most when the whole cry of voices is on the other side.</p>
-          </div>
-          <div class="lens" id="lens" aria-hidden="true"></div>
-          <p class="hint">Click a line or press ↓. Flow reads on by itself.</p>
-        </div>
-      </div>
-    </div>
-  </div>
 </header>
 
 <main>
-  <section class="section wrap" aria-labelledby="themes-title">
-    <div class="grid themes">
-      <div class="list">
-        <h2 id="themes-title" class="rise">Four pages to read on</h2>
-        <ul class="rise" style="--i:1">
-          <li><button type="button" data-theme="paper" aria-pressed="true">Paper</button></li>
-          <li><button type="button" data-theme="sepia" aria-pressed="false">Sepia</button></li>
-          <li><button type="button" data-theme="dusk" aria-pressed="false">Dusk</button></li>
-          <li><button type="button" data-theme="night" aria-pressed="false">Night</button></li>
+  <section class="hero wrap">
+    <img class="icon" src="images/icon.png" width="96" height="96" alt="Linely app icon">
+    <h1>Read EPUB books on your Mac, one line at a time.</h1>
+    <p class="sub">Linely keeps the line you’re reading sharp and fades the rest of the page, so you never lose your place.</p>
+    <p class="cta"><a class="button" href="https://github.com/destucr/linely-releases/releases/latest">Download for Mac</a></p>
+    <p class="meta">Free · macOS 14 or later · Apple silicon and Intel</p>
+    <figure class="shot">
+      <img src="images/zoom-paper.jpg" width="1200" height="495" alt="A page in Linely: one line is sharp inside a glass highlight, the lines around it are faded">
+    </figure>
+  </section>
+
+  <section class="features wrap" id="features">
+    <h2>What it does</h2>
+
+    <div class="feature">
+      <div class="text">
+        <h3>Flow moves the line for you</h3>
+        <p>Press Enter and the focus moves down by itself at your reading speed. Linely learns your pace as you read, anywhere from 100 to 600 words a minute.</p>
+      </div>
+      <div class="shot">
+        <video src="images/flow.mp4" poster="images/flow-poster.jpg" width="900" height="900" controls muted playsinline preload="none" aria-label="Flow moving through a page, one line at a time"></video>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="text">
+        <h3>Your books are already there</h3>
+        <p>No importing. Linely finds the EPUBs on your Mac by itself:</p>
+        <ul>
+          <li>Apple Books (EPUBs you added yourself)</li>
+          <li>Downloads and iCloud Drive</li>
+          <li>Calibre</li>
         </ul>
       </div>
-      <div class="object rise" style="--i:2">
-        <div class="capsule" aria-hidden="true"></div>
-        <div class="shot">
-          <img class="current" data-theme="paper" src="images/theme-paper.jpg" width="900" height="975" alt="Linely's Paper theme: a bright page with one line in focus" loading="lazy">
-          <img data-theme="sepia" src="images/theme-sepia.jpg" width="900" height="975" alt="Linely's Sepia theme: a warm cream page" loading="lazy">
-          <img data-theme="dusk" src="images/theme-dusk.jpg" width="900" height="975" alt="Linely's Dusk theme: a dark grey page" loading="lazy">
-          <img data-theme="night" src="images/theme-night.jpg" width="900" height="975" alt="Linely's Night theme: a near-black page" loading="lazy">
-        </div>
+      <div class="shot">
+        <img src="images/welcome.png" width="1100" height="653" alt="Linely's welcome screen showing how many books it found in Apple Books, Downloads, iCloud Drive and Calibre" loading="lazy">
       </div>
-      <p class="fact rise" style="--i:3" aria-live="polite"><b id="fact-name">Paper</b><span id="fact-text">Bright and plain, for daytime.</span></p>
     </div>
-  </section>
 
-  <section class="section features" id="features" aria-labelledby="features-title">
-    <div class="wrap grid features-head">
-      <div class="features-intro">
-        <h2 class="h2 rise" id="features-title">Switch on what you need</h2>
-        <p class="rise" style="--i:1">Each switch below is in Linely’s settings. Try them: they change the page at the top.</p>
+    <div class="feature">
+      <div class="text">
+        <h3>A page that suits you</h3>
+        <p>Four page colours: Paper, Sepia, Dusk and Night. Change the font, text size and line spacing, or turn on Justify to line text up on both sides.</p>
       </div>
-      <figure class="clip rise" style="--i:2">
-        <div class="frame"><video src="images/flow.mp4" poster="images/flow-poster.jpg" width="900" height="900" autoplay muted loop playsinline preload="none" aria-label="Flow moving through a page of Self-Reliance, one line at a time"></video></div>
-        <figcaption>Flow in Linely, reading at your pace.</figcaption>
-      </figure>
-    </div>
-    <div class="band wrap is-on" data-feature="focus">
-      <div class="row">
-        <h3>Keep one line in focus.</h3>
-        <span class="switch-cell"><button class="switch" data-ui type="button" role="switch" aria-checked="true" aria-label="Line focus"></button></span>
-        <p class="why">The rest of the page fades back. Move with ↓, J or Space, or click any line.</p>
-      </div>
-    </div>
-    <div class="band wrap is-on" data-feature="flow">
-      <div class="row">
-        <h3>Let Flow turn the lines.</h3>
-        <span class="switch-cell"><button class="switch" data-ui type="button" role="switch" aria-checked="true" aria-label="Flow"></button></span>
-        <p class="why">Starts near 200 words a minute, then learns your own pace, anywhere from 100 to 600.</p>
-      </div>
-    </div>
-    <div class="band wrap" data-feature="justify">
-      <div class="row">
-        <h3>Line text up on both sides.</h3>
-        <span class="switch-cell"><button class="switch" data-ui type="button" role="switch" aria-checked="false" aria-label="Justify"></button></span>
-        <p class="why">Long words are hyphenated, so the gaps between words stay even.</p>
-      </div>
-    </div>
-    <div class="band wrap" data-feature="updates">
-      <div class="row">
-        <h3>Hear when a new version is out.</h3>
-        <span class="switch-cell"><button class="switch" data-ui type="button" role="switch" aria-checked="false" aria-label="Check for updates automatically"></button></span>
-        <p class="why">Linely checks once a day and asks before you download anything.</p>
+      <div class="shot themes">
+        <figure><img src="images/zoom-paper.jpg" width="1200" height="495" alt="Paper theme" loading="lazy"><figcaption>Paper</figcaption></figure>
+        <figure><img src="images/zoom-sepia.jpg" width="1200" height="495" alt="Sepia theme" loading="lazy"><figcaption>Sepia</figcaption></figure>
+        <figure><img src="images/zoom-dusk.jpg" width="1200" height="495" alt="Dusk theme" loading="lazy"><figcaption>Dusk</figcaption></figure>
+        <figure><img src="images/zoom-night.jpg" width="1200" height="495" alt="Night theme" loading="lazy"><figcaption>Night</figcaption></figure>
       </div>
     </div>
   </section>
 
-  <section class="section wrap" id="install" aria-labelledby="install-title">
-    <div class="grid steps">
-      <h2 class="h2 rise" id="install-title">Ready in a minute</h2>
-      <div class="step rise">
-        <div class="tile"><img class="icon" src="images/icon.png" width="256" height="256" alt="The Linely app icon" loading="lazy"></div>
-        <h3>Download</h3>
-        <p>Open the 2 MB disk image.</p>
-      </div>
-      <div class="step rise" style="--i:1">
-        <div class="tile">
-          <div class="finder" data-ui>
-            <figure><img src="images/icon-64.png" width="64" height="64" alt=""><figcaption>Linely</figcaption></figure>
-            <span class="arrow" aria-hidden="true">→</span>
-            <figure><span class="folder" aria-hidden="true"></span><figcaption>Applications</figcaption></figure>
-          </div>
-        </div>
-        <h3>Drag into Applications</h3>
-        <p>Drop Linely on the Applications folder.</p>
-      </div>
-      <div class="step rise" style="--i:2">
-        <div class="tile">
-          <div class="prefs" data-ui>
-            <div class="head">Privacy &amp; Security</div>
-            <div class="row"><span>“Linely” was blocked to protect your Mac.</span><b class="btn">Open Anyway</b></div>
-          </div>
-        </div>
-        <h3>Allow it once</h3>
-        <p>Linely isn’t in the App Store yet. In Privacy &amp; Security, click Open Anyway.</p>
-      </div>
-      <div class="step rise" style="--i:3">
-        <div class="tile"><img class="welcome" src="images/welcome.png" width="1100" height="653" alt="Linely's welcome screen listing books found in Apple Books, Downloads, iCloud Drive and Calibre" loading="lazy"></div>
-        <h3>Your books are there</h3>
-        <p>Linely shows the EPUBs it found. There’s nothing to import.</p>
-      </div>
-    </div>
+  <section class="install wrap" id="install">
+    <h2>Install</h2>
+    <ol>
+      <li><b>Download</b><span>Open the Linely disk image (2 MB).</span></li>
+      <li><b>Drag into Applications</b><span>Drop Linely on the Applications folder.</span></li>
+      <li><b>Allow it once</b><span>The first time, macOS blocks it because it isn’t from the App Store. Go to System Settings › Privacy &amp; Security and click Open Anyway.</span></li>
+    </ol>
+    <p class="again"><a class="button" href="https://github.com/destucr/linely-releases/releases/latest">Download for Mac</a></p>
   </section>
 
-  <section class="section wrap" id="questions" aria-labelledby="faq-title">
-    <div class="grid faq">
-      <h2 class="h2 rise" id="faq-title">Questions</h2>
-      <div class="list">
-        <details name="faq" open><summary>Is it free?<span class="plus" aria-hidden="true"></span></summary>
-          <p class="answer">Yes. No account, no ads and nothing to buy inside the app.</p></details>
-        <details name="faq"><summary>Which Macs does it run on?<span class="plus" aria-hidden="true"></span></summary>
-          <p class="answer">Any Mac with macOS 14 Sonoma or later, Apple silicon or Intel.</p></details>
-        <details name="faq"><summary>Why does macOS block it the first time?<span class="plus" aria-hidden="true"></span></summary>
-          <p class="answer">Linely isn’t in the App Store, so macOS can’t check it for you. Open it once, then go to System Settings › Privacy &amp; Security and click Open Anyway. You only do this once per version.</p></details>
-        <details name="faq"><summary>Where does it find my books?<span class="plus" aria-hidden="true"></span></summary>
-          <p class="answer">In Apple Books (EPUBs you added yourself), Downloads, iCloud Drive and Calibre, and anywhere else on your Mac that Spotlight can see. New books show up on their own.</p></details>
-        <details name="faq"><summary>Can I read my Kindle or Kobo books?<span class="plus" aria-hidden="true"></span></summary>
-          <p class="answer">No. Books bought in the Kindle, Kobo or Apple Books stores are copy-protected, so they only open in those apps. Other EPUB files open fine, like free classics from Project Gutenberg or Standard Ebooks.</p></details>
-        <details name="faq"><summary>Does it send my reading anywhere?<span class="plus" aria-hidden="true"></span></summary>
-          <p class="answer">No. Your books, places and saved lines stay on your Mac. Once a day Linely asks GitHub whether a newer version exists, and you can turn that off.</p></details>
-        <details name="faq"><summary>How do I update?<span class="plus" aria-hidden="true"></span></summary>
-          <p class="answer">When a new version is out, Linely tells you. Download it and drag it into Applications again. You can also choose Linely › Check for Updates….</p></details>
-        <details name="faq"><summary>Is there an iPhone or iPad version?<span class="plus" aria-hidden="true"></span></summary>
-          <p class="answer">Not yet. Linely is Mac only for now.</p></details>
-      </div>
+  <section class="faq wrap" id="faq">
+    <h2>FAQ</h2>
+    <div class="list">
+      <details><summary>Is it free?</summary><p>Yes. No account, no ads, nothing to buy.</p></details>
+      <details><summary>Can I read Kindle or Kobo books?</summary><p>No. Books bought in the Kindle, Kobo or Apple Books stores are copy-protected, so they only open in those apps. Other EPUB files open fine, like free classics from Project Gutenberg or Standard Ebooks.</p></details>
+      <details><summary>Does it send my reading anywhere?</summary><p>No. Your books and reading stay on your Mac. Once a day Linely checks whether a new version is out, and you can turn that off.</p></details>
+      <details><summary>How do I update?</summary><p>Linely tells you when a new version is out. Download it and drag it into Applications again.</p></details>
+      <details><summary>Is there an iPhone or iPad version?</summary><p>Not yet. Linely is Mac only for now.</p></details>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <svg class="mark" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The Linely mark: rows of lines with one line in a capsule">
-      <g fill="#3b3a37">
-        <rect x="0" y="0" width="420" height="56" rx="28"/><rect x="436" y="0" width="300" height="56" rx="28"/><rect x="752" y="0" width="448" height="56" rx="28"/>
-        <rect x="0" y="244" width="300" height="56" rx="28"/><rect x="316" y="244" width="560" height="56" rx="28"/><rect x="892" y="244" width="308" height="56" rx="28"/>
-      </g>
-      <rect x="0" y="88" width="1200" height="124" rx="62" fill="#3a55f2"/>
-      <g fill="#ffffff"><rect x="96" y="132" width="440" height="36" rx="18"/><rect x="556" y="132" width="548" height="36" rx="18"/></g>
-    </svg>
-    <div class="grid foot">
-      <div class="col"><b>Linely</b><a class="link" href="https://github.com/destucr/linely-releases/releases/latest">Download for Mac</a><a class="link" href="https://github.com/destucr/linely-releases/releases">All versions</a></div>
-      <div class="col"><b>Help</b><a class="link" href="#install">Install</a><a class="link" href="#questions">Questions</a></div>
-      <div class="col"><b>Needs</b><p>macOS 14 or later</p><p>Apple silicon or Intel</p></div>
-      <div class="col"><b>Price</b><p>Free</p><p>No account</p></div>
-      <div class="last">
-        <span class="credit">© 2026 Linely. Sample text: <i>Self-Reliance</i> by Ralph Waldo Emerson (1841), public domain.</span>
-        <a class="button small" href="https://github.com/destucr/linely-releases/releases/latest">Download</a>
-      </div>
-    </div>
+    <span>Linely</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/destucr/linely-releases/releases/latest">Download</a>
+      <a href="https://github.com/destucr/linely-releases/releases">All versions</a>
+    </nav>
   </div>
 </footer>
 
-<script>
-(() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // ---------------------------------------------------------------- entrances
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.rise').forEach((el) => io.observe(el));
-  // A fully clipped element has no area to intersect, so watch its container instead.
-  const shutterIO = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.querySelector('.shutter').classList.add('is-in'); shutterIO.unobserve(e.target); }
-  }, { threshold: 0.1 });
-  document.querySelectorAll('.shutter').forEach((el) => shutterIO.observe(el.parentElement));
-
-  // ---------------------------------------------------------------- the reader
-  const page = document.getElementById('page');
-  const viewport = document.getElementById('viewport');
-  const lens = document.getElementById('lens');
-  const flowBtn = document.getElementById('flow');
-  const wpmOut = document.getElementById('wpm');
-  let lines = [], index = 2, timer = null, wpm = 300, focusOn = true;
-
-  // Wrap each word so lines can be found after layout.
-  page.querySelectorAll('h4, p').forEach((block) => {
-    const words = block.textContent.split(/(\s+)/);
-    block.textContent = '';
-    for (const part of words) {
-      if (/^\s+$/.test(part)) block.append(part);
-      else if (part) { const s = document.createElement('span'); s.className = 'w'; s.textContent = part; block.append(s); }
-    }
-  });
-
-  function measure() {
-    const spans = [...page.querySelectorAll('.w')];
-    const rows = new Map();
-    for (const s of spans) {
-      const top = Math.round(s.offsetTop);
-      if (!rows.has(top)) rows.set(top, []);
-      rows.get(top).push(s);
-    }
-    lines = [...rows.entries()].sort((a, b) => a[0] - b[0]).map(([top, words]) => ({ top, words, height: words[0].offsetHeight }));
-    index = Math.min(index, lines.length - 1);
-    render(true);
-  }
-
-  function render(instant) {
-    const line = lines[index];
-    if (!line) return;
-    page.querySelectorAll('.w.on').forEach((w) => w.classList.remove('on'));
-    line.words.forEach((w) => w.classList.add('on'));
-    const anchor = viewport.clientHeight * 0.38;
-    const y = Math.round(anchor - line.top - line.height / 2);
-    if (instant) { page.style.transition = 'none'; lens.style.transition = 'none'; }
-    page.style.transform = `translateY(${y}px)`;
-    lens.style.height = `${line.height + 10}px`;
-    lens.style.transform = `translateY(${Math.round(anchor - line.height / 2 - 5)}px)`;
-    lens.classList.add('ready');
-    if (instant) requestAnimationFrame(() => { page.style.transition = ''; lens.style.transition = ''; });
-  }
-
-  function go(delta) {
-    index = Math.max(0, Math.min(lines.length - 1, index + delta));
-    render(reduce);
-    if (index === lines.length - 1) setFlow(false);
-  }
-
-  function lineDelay() {
-    const chars = lines[index] ? lines[index].words.reduce((n, w) => n + w.textContent.length + 1, 0) : 60;
-    return chars * 60000 / (wpm * 6);
-  }
-
-  function schedule() {
-    clearTimeout(timer);
-    timer = setTimeout(() => { go(1); if (timer) schedule(); }, lineDelay());
-  }
-
-  function setFlow(on) {
-    if (on && index >= lines.length - 1) index = 0;
-    flowBtn.setAttribute('aria-pressed', String(on));
-    flowBtn.textContent = on ? 'Pause' : 'Flow';
-    if (on && focusOn) schedule(); else { clearTimeout(timer); timer = null; }
-  }
-
-  function setPace(next) {
-    wpm = Math.max(100, Math.min(600, next));
-    wpmOut.textContent = `${wpm} words/min`;
-    if (timer) schedule();
-  }
-
-  flowBtn.addEventListener('click', () => setFlow(flowBtn.getAttribute('aria-pressed') !== 'true'));
-  document.getElementById('slower').addEventListener('click', () => setPace(wpm - 20));
-  document.getElementById('faster').addEventListener('click', () => setPace(wpm + 20));
-
-  page.addEventListener('click', (e) => {
-    const w = e.target.closest('.w');
-    if (!w || !focusOn) return;
-    const found = lines.findIndex((l) => l.words.includes(w));
-    if (found >= 0) { index = found; render(reduce); if (timer) schedule(); }
-  });
-
-  viewport.addEventListener('keydown', (e) => {
-    if (!focusOn) return;
-    const k = e.key;
-    if (k === 'ArrowDown' || k === 'j' || k === 'J' || (k === ' ' && !e.shiftKey)) { go(1); if (timer) schedule(); }
-    else if (k === 'ArrowUp' || k === 'k' || k === 'K' || (k === ' ' && e.shiftKey)) { go(-1); if (timer) schedule(); }
-    else if (k === 'Enter' || k === 'f' || k === 'F') setFlow(!timer);
-    else if (k === '+' || k === '=') setPace(wpm + 20);
-    else if (k === '-') setPace(wpm - 20);
-    else return;
-    e.preventDefault();
-  });
-
-  // Stop Flow when the reader is off screen, so it never runs unseen.
-  new IntersectionObserver(([e]) => { if (!e.isIntersecting) setFlow(false); }).observe(viewport);
-
-  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-  fontsReady.then(measure);
-  let resizeTimer;
-  addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(measure, 120); });
-
-  // ---------------------------------------------------------------- feature switches drive the reader
-  document.querySelectorAll('.band').forEach((band) => {
-    const sw = band.querySelector('.switch');
-    sw.addEventListener('click', () => {
-      const on = sw.getAttribute('aria-checked') !== 'true';
-      sw.setAttribute('aria-checked', String(on));
-      band.classList.toggle('is-on', on);
-      const feature = band.dataset.feature;
-      if (feature === 'focus') { focusOn = on; page.classList.toggle('focus', on); lens.style.opacity = on ? '' : '0'; if (!on) setFlow(false); }
-      if (feature === 'justify') { page.classList.toggle('justify', on); requestAnimationFrame(measure); }
-      if (feature === 'flow') { flowBtn.disabled = !on; if (!on) setFlow(false); }
-    });
-  });
-
-  // ---------------------------------------------------------------- themes
-  const facts = {
-    paper: 'Bright and plain, for daytime.',
-    sepia: 'A warm page, like an old paperback.',
-    dusk: 'Soft dark grey for the evening.',
-    night: 'Near black, for reading in bed.'
-  };
-  const buttons = document.querySelectorAll('.themes li button');
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    const t = b.dataset.theme;
-    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    document.querySelectorAll('.shot img').forEach((img) => img.classList.toggle('current', img.dataset.theme === t));
-    document.getElementById('fact-name').textContent = b.textContent;
-    document.getElementById('fact-text').textContent = facts[t];
-  }));
-})();
-</script>
 <script data-goatcounter="https://linely.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </body>
