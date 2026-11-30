@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Linely — an EPUB reader for Mac</title>
+<title>Linely — read EPUBs one line at a time</title>
 <meta name="description" content="Linely is a free EPUB reader for Mac. It keeps the line you're reading sharp and fades the rest of the page, so you don't lose your place.">
 <meta property="og:title" content="Linely — an EPUB reader for Mac">
 <meta property="og:description" content="Read EPUB books on your Mac, one line at a time. Free.">
@@ -43,47 +43,40 @@ p { margin: 0; }
 
 /* nav */
 .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; font-size: 19px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; font-size: 17px; }
 .brand:hover { text-decoration: none; }
-.brand img { width: 30px; height: 30px; }
-.nav .links { display: flex; gap: 28px; font-size: 15px; }
-.nav .links a { color: var(--ink); }
+.brand img { width: 28px; height: 28px; }
+.button.small { font-size: 14px; padding: 7px 14px; }
 
 /* hero */
-.hero { padding-top: 72px; text-align: center; }
-.hero .icon { width: 96px; height: 96px; margin: 0 auto 20px; }
-.hero h1 { font-size: clamp(36px, 5.4vw, 60px); line-height: 1.07; max-width: 16em; margin: 0 auto; }
-.hero .sub { font-size: clamp(19px, 2vw, 22px); color: var(--muted); max-width: 34em; margin: 20px auto 0; }
-.hero .cta { margin-top: 32px; }
-.hero .meta { margin-top: 14px; font-size: 14px; color: var(--muted); }
-.hero figure { margin: 56px auto 0; max-width: 760px; }
+.hero { padding-top: 88px; text-align: center; }
+.hero h1 { font-size: clamp(32px, 4vw, 44px); line-height: 1.1; }
+.hero .sub { font-size: 19px; color: var(--muted); max-width: 32em; margin: 16px auto 0; }
+.hero .cta { margin-top: 28px; }
+.stage { margin-top: 64px; background: #e9ecfb; border-radius: 20px; padding: clamp(16px, 5vw, 64px); }
+.window { width: 100%; max-width: 1000px; margin: 0 auto; border-radius: 10px; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 24px 60px rgba(20, 30, 90, .18); }
 
-.shot { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--soft); }
+.shot { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--soft); }
 .shot img, .shot video { width: 100%; }
 
 /* features */
 .features { padding-top: 120px; }
-.features > h2, .install h2, .faq h2 { font-size: clamp(30px, 3.6vw, 40px); line-height: 1.1; }
-.feature { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; margin-top: 72px; }
-.feature h3 { font-size: 26px; line-height: 1.2; }
-.feature p { margin-top: 12px; color: var(--muted); max-width: 34em; }
-.feature ul { margin: 14px 0 0; padding-left: 20px; color: var(--muted); }
-.feature li + li { margin-top: 4px; }
-.themes { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
-.themes figure { margin: 0; position: relative; }
-.themes figcaption { position: absolute; left: 10px; bottom: 8px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,.85); color: var(--ink); }
+.feature { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
+.feature + .feature { margin-top: 96px; }
+.feature h2 { font-size: 28px; line-height: 1.15; }
+.feature p { margin-top: 12px; color: var(--muted); max-width: 30em; }
+.more { margin-top: 72px; text-align: center; color: var(--muted); }
 
 /* install */
-.install { padding-top: 120px; }
-.install ol { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: step; }
-.install li { background: var(--soft); border-radius: 14px; padding: 24px; counter-increment: step; }
-.install li::before { content: counter(step); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 600; font-size: 15px; margin-bottom: 14px; }
-.install li b { display: block; font-size: 19px; }
-.install li span { display: block; margin-top: 6px; color: var(--muted); }
-.install .again { margin-top: 32px; }
+.install { padding-top: 120px; max-width: 760px; }
+.install h2, .faq h2 { font-size: 28px; }
+.install ol { margin: 20px 0 0; padding-left: 22px; }
+.install li { padding-left: 6px; color: var(--muted); }
+.install li + li { margin-top: 10px; }
+.install li b { color: var(--ink); }
 
 /* faq */
-.faq { padding-top: 120px; }
+.faq { padding-top: 96px; max-width: 760px; }
 .faq .list { margin-top: 28px; border-top: 1px solid var(--line); }
 .faq details { border-bottom: 1px solid var(--line); }
 .faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; font-weight: 600; font-size: 19px; }
@@ -98,11 +91,10 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 footer nav { display: flex; gap: 24px; }
 
 @media (max-width: 760px) {
-  .nav .links { display: none; }
-  .hero { padding-top: 40px; }
-  .hero h1 { font-size: 32px; }
-  .feature { grid-template-columns: 1fr; gap: 24px; margin-top: 56px; }
-  .install ol { grid-template-columns: 1fr; }
+  .hero { padding-top: 48px; }
+  .stage { margin-top: 40px; }
+  .feature { grid-template-columns: 1fr; gap: 20px; }
+  .feature + .feature { margin-top: 64px; }
   .features, .install, .faq { padding-top: 88px; }
 }
 </style>
@@ -111,85 +103,56 @@ footer nav { display: flex; gap: 24px; }
 
 <header class="wrap nav">
   <a class="brand" href="./"><img src="images/icon-64.png" width="30" height="30" alt="">Linely</a>
-  <nav class="links" aria-label="Main">
-    <a href="#features">Features</a>
-    <a href="#install">Install</a>
-    <a href="#faq">FAQ</a>
-  </nav>
+  <a class="button small" href="https://github.com/destucr/linely-releases/releases/latest">Download</a>
 </header>
 
 <main>
   <section class="hero wrap">
-    <img class="icon" src="images/icon.png" width="96" height="96" alt="Linely app icon">
-    <h1>Read EPUB books on your Mac, one line at a time.</h1>
-    <p class="sub">Linely keeps the line you’re reading sharp and fades the rest of the page, so you never lose your place.</p>
+    <h1>Read EPUBs one line at a time.</h1>
+    <p class="sub">Linely is a free book reader for Mac. The line you’re on stays sharp and the rest of the page fades, so you don’t lose your place.</p>
     <p class="cta"><a class="button" href="https://github.com/destucr/linely-releases/releases/latest">Download for Mac</a></p>
-    <p class="meta">Free · macOS 14 or later · Apple silicon and Intel</p>
-    <figure class="shot">
-      <img src="images/zoom-paper.jpg" width="1200" height="495" alt="A page in Linely: one line is sharp inside a glass highlight, the lines around it are faded">
-    </figure>
+    <div class="stage"><img class="window" src="images/window.png" width="1800" height="1129" alt="The Linely window: a book page where one line is sharp inside a highlight and the rest is faded"></div>
   </section>
 
-  <section class="features wrap" id="features">
-    <h2>What it does</h2>
-
+  <section class="features wrap">
     <div class="feature">
       <div class="text">
-        <h3>Flow moves the line for you</h3>
-        <p>Press Enter and the focus moves down by itself at your reading speed. Linely learns your pace as you read, anywhere from 100 to 600 words a minute.</p>
+        <h2>Flow reads on for you</h2>
+        <p>Press Enter and the line moves down by itself at your reading speed. Linely learns your pace as you read.</p>
       </div>
       <div class="shot">
-        <video src="images/flow.mp4" poster="images/flow-poster.jpg" width="900" height="900" controls muted playsinline preload="none" aria-label="Flow moving through a page, one line at a time"></video>
+        <video src="images/flow.mp4" poster="images/flow-poster.jpg" width="1280" height="720" controls muted playsinline preload="none" aria-label="Flow moving through a page, one line at a time"></video>
       </div>
     </div>
 
     <div class="feature">
       <div class="text">
-        <h3>Your books are already there</h3>
-        <p>No importing. Linely finds the EPUBs on your Mac by itself:</p>
-        <ul>
-          <li>Apple Books (EPUBs you added yourself)</li>
-          <li>Downloads and iCloud Drive</li>
-          <li>Calibre</li>
-        </ul>
+        <h2>Your books are already there</h2>
+        <p>No importing. Linely finds the EPUBs in Apple Books, Downloads, iCloud Drive and Calibre.</p>
       </div>
       <div class="shot">
-        <img src="images/welcome.png" width="1100" height="653" alt="Linely's welcome screen showing how many books it found in Apple Books, Downloads, iCloud Drive and Calibre" loading="lazy">
+        <img src="images/welcome.png" width="1100" height="653" alt="Linely's welcome screen showing how many books it found in each place" loading="lazy">
       </div>
     </div>
 
-    <div class="feature">
-      <div class="text">
-        <h3>A page that suits you</h3>
-        <p>Four page colours: Paper, Sepia, Dusk and Night. Change the font, text size and line spacing, or turn on Justify to line text up on both sides.</p>
-      </div>
-      <div class="shot themes">
-        <figure><img src="images/zoom-paper.jpg" width="1200" height="495" alt="Paper theme" loading="lazy"><figcaption>Paper</figcaption></figure>
-        <figure><img src="images/zoom-sepia.jpg" width="1200" height="495" alt="Sepia theme" loading="lazy"><figcaption>Sepia</figcaption></figure>
-        <figure><img src="images/zoom-dusk.jpg" width="1200" height="495" alt="Dusk theme" loading="lazy"><figcaption>Dusk</figcaption></figure>
-        <figure><img src="images/zoom-night.jpg" width="1200" height="495" alt="Night theme" loading="lazy"><figcaption>Night</figcaption></figure>
-      </div>
-    </div>
+    <p class="more">Also: four page colours, your choice of font and text size, and Justify.</p>
   </section>
 
   <section class="install wrap" id="install">
     <h2>Install</h2>
     <ol>
-      <li><b>Download</b><span>Open the Linely disk image (2 MB).</span></li>
-      <li><b>Drag into Applications</b><span>Drop Linely on the Applications folder.</span></li>
-      <li><b>Allow it once</b><span>The first time, macOS blocks it because it isn’t from the App Store. Go to System Settings › Privacy &amp; Security and click Open Anyway.</span></li>
+      <li>Open the downloaded disk image and drag Linely into Applications.</li>
+      <li>The first time, macOS blocks it because it isn’t from the App Store. Go to System Settings › Privacy &amp; Security and click <b>Open Anyway</b>.</li>
     </ol>
-    <p class="again"><a class="button" href="https://github.com/destucr/linely-releases/releases/latest">Download for Mac</a></p>
   </section>
 
   <section class="faq wrap" id="faq">
     <h2>FAQ</h2>
     <div class="list">
       <details><summary>Is it free?</summary><p>Yes. No account, no ads, nothing to buy.</p></details>
-      <details><summary>Can I read Kindle or Kobo books?</summary><p>No. Books bought in the Kindle, Kobo or Apple Books stores are copy-protected, so they only open in those apps. Other EPUB files open fine, like free classics from Project Gutenberg or Standard Ebooks.</p></details>
-      <details><summary>Does it send my reading anywhere?</summary><p>No. Your books and reading stay on your Mac. Once a day Linely checks whether a new version is out, and you can turn that off.</p></details>
-      <details><summary>How do I update?</summary><p>Linely tells you when a new version is out. Download it and drag it into Applications again.</p></details>
-      <details><summary>Is there an iPhone or iPad version?</summary><p>Not yet. Linely is Mac only for now.</p></details>
+      <details><summary>Can I read Kindle or Kobo books?</summary><p>No. Books bought in the Kindle, Kobo or Apple Books stores are copy-protected, so they only open in those apps. Other EPUB files open fine, like free classics from Project Gutenberg.</p></details>
+      <details><summary>Does it send my reading anywhere?</summary><p>No. Your books and reading stay on your Mac.</p></details>
+      <details><summary>Is there an iPhone version?</summary><p>Not yet. Linely is Mac only for now.</p></details>
     </div>
   </section>
 </main>
