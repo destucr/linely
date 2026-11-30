@@ -383,7 +383,7 @@ footer nav { display: flex; gap: 24px; }
       <div><h3>Is it free?</h3><p>Yes. No account, no ads, nothing to buy.</p></div>
       <div><h3>macOS says it can’t open Linely</h3><p>That happens once, because Linely isn’t from the App Store. Go to System Settings › Privacy &amp; Security and click Open Anyway.</p></div>
       <div><h3>Can I read Kindle or Kobo books?</h3><p>No. Books bought in the Kindle, Kobo or Apple Books stores are copy-protected, so they only open in those apps. Other EPUB files open fine, like free classics from Project Gutenberg.</p></div>
-      <div><h3>Does it send my reading anywhere?</h3><p>No. Your books and reading stay on your Mac. The app only counts that it was used, with no ID, and you can turn that off.</p></div>
+      <div><h3>Does it send my reading anywhere?</h3><p>No. Your books and reading stay on your Mac.</p></div>
       <div><h3>What files can it open?</h3><p>EPUB books, the most common ebook format. PDFs aren’t supported.</p></div>
       <div><h3>Is there an iPhone version?</h3><p>Not yet. Linely is Mac only for now.</p></div>
     </div>
@@ -569,12 +569,13 @@ footer nav { display: flex; gap: 24px; }
   const hlLines = [...headline.querySelectorAll('.hl')];
   let hlAt = reduce ? 1 : 0;
   function placeGlass(i, instant) {
-    const box = hlLines[i].firstElementChild.getBoundingClientRect();
-    const root = headline.getBoundingClientRect();
+    // Layout position, not getBoundingClientRect: the lines may be mid-flight into the window.
+    const line = hlLines[i], span = line.firstElementChild;
+    const left = line.offsetLeft + span.offsetLeft, top = line.offsetTop + span.offsetTop;
     if (instant) hlGlass.style.transition = 'none';
-    hlGlass.style.width = `${box.width}px`;
-    hlGlass.style.height = `${box.height}px`;
-    hlGlass.style.transform = `translate(${box.left - root.left}px, ${box.top - root.top}px)`;
+    hlGlass.style.width = `${span.offsetWidth}px`;
+    hlGlass.style.height = `${span.offsetHeight}px`;
+    hlGlass.style.transform = `translate(${left}px, ${top}px)`;
     hlLines.forEach((l, k) => l.classList.toggle('focus', k === i));
     if (instant) { hlGlass.offsetWidth; hlGlass.style.transition = ''; }
   }
@@ -920,7 +921,7 @@ footer nav { display: flex; gap: 24px; }
   }
   function meltStep() {
     if (!meltOn()) { if (melting || mp) { mp = mt = 0; stopMelt(); } window.__meltLanded = true; return; }
-    if (!touched && scrollY < 40 && hero.index() !== 1) { hero.stop(); hero.setIndex(1); }
+    if (!touched && scrollY < 40 && (hero.playing() || hero.index() !== 1)) { hero.stop(); hero.setIndex(1); }
     mt = scrollY > 30 ? 1 : 0;
     if (mp !== mt && !mRaf) { mLast = 0; mRaf = requestAnimationFrame(meltTick); }
     else if (mp === mt && mp > 0) meltPaint();      // keep the landed lines lined up while scrolling
